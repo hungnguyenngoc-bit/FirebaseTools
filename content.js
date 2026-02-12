@@ -415,7 +415,44 @@
             return;
           }
 
-          showToast('Config uploaded to Drive');
+          const now = new Date();
+          const yy = String(now.getFullYear()).slice(-2);
+          const MM = String(now.getMonth() + 1).padStart(2, '0');
+          const dd = String(now.getDate()).padStart(2, '0');
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const newName = `TH-RemoteConditions_${yy}${MM}${dd}_${hh}${mm}.json`;
+
+          const renameUrl = `https://www.googleapis.com/drive/v3/files/${targetId}?supportsAllDrives=true`;
+          const renameRes = await fetch(renameUrl, {
+            method: 'PATCH',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name: newName })
+          });
+          if (!renameRes.ok) {
+            const errText = await renameRes.text();
+            showToast('Config uploaded, rename failed.', true);
+            console.error('Drive rename error:', renameRes.status, errText);
+            return;
+          }
+
+          const confirmUrl =
+            `https://www.googleapis.com/drive/v3/files/${targetId}` +
+            `?fields=id,name&supportsAllDrives=true`;
+          const confirmRes = await fetch(confirmUrl, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (confirmRes.ok) {
+            const meta = await confirmRes.json();
+            showToast(`Config renamed: ${meta?.name || newName}`);
+            console.log('Drive rename success:', meta);
+          } else {
+            showToast('Config uploaded and rename requested');
+            console.log('Drive rename status:', renameRes.status);
+          }
         } catch (err) {
           showToast('Update failed', true);
         }
