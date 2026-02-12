@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Firebase Tools",
+  "version": "1.0.1",
+  "description": "Tự động chèn nút xem dữ liệu bảng (summary-detail variant-summary-content) và mở popup hiển thị nội dung.",
+  "icons": {
+    "16": "Icon/icon.png",
+    "32": "Icon/icon.png",
+    "48": "Icon/icon.png",
+    "128": "Icon/icon.png"
+  },
+  "permissions": [
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://accounts.google.com/*",
+    "https://oauth2.googleapis.com/*",
+    "https://www.googleapis.com/*",
+    "https://firebaseremoteconfig.googleapis.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AB Test Viewer",
+    "default_icon": {
+      "16": "Icon/icon.png",
+      "32": "Icon/icon.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
